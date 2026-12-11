@@ -16,6 +16,8 @@ jobs:
           persist-credentials: false
       - name: Render original Valeron reel
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
           python -m pip install -r requirements.txt
           python - <<'PY'
           from PIL import Image, ImageDraw, ImageFont
