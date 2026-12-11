@@ -7,3 +7,5 @@
 These links preserve the full source at the pinned revisions. No upstream source is claimed as Valeron-authored. The Trends-MCP link is for inspection until permission is established. n8n runtime is a separate service; the n8n submodule is the template library. Postiz and Trends-MCP are not deployed by this commit. See THIRD_PARTY.md for licensing.
 
 - Instagram agent skill: https://github.com/Jakeschincariol/instagram-agent-skill — `d03c56bb598be770c60b201f94237e5d1a4268a6` (MIT; original author Jake Schincariol). Full source pinned as fourth submodule. No account permissions or posting code granted by this addition.
+
+- OpenWhispr: https://github.com/OpenWhispr/openwhispr — `b881e309aa0727fabb75f7761fbca50b4ed88e89` (MIT, OpenWhispr Team). Pinned fifth integration; local speech recognition reference, not a deployed desktop application or video renderer.

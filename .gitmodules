@@ -13,3 +13,7 @@
 [submodule "instagram-agent-skill"]
 	path = integrations/instagram-agent-skill
 	url = https://github.com/Jakeschincariol/instagram-agent-skill.git
+
+[submodule "openwhispr"]
+	path = integrations/openwhispr
+	url = https://github.com/OpenWhispr/openwhispr.git
