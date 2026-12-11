@@ -25,3 +25,11 @@
 [submodule "openflow"]
 	path = integrations/openflow
 	url = https://github.com/ibuildstuffwithai/openflow.git
+
+[submodule "openx-flow"]
+	path = integrations/openx-flow
+	url = https://github.com/OpenX-Inc/flow.git
+
+[submodule "givemotion"]
+	path = integrations/givemotion
+	url = https://github.com/givemotion/givemotion.git
