@@ -1,0 +1,72 @@
+name: Integration smoke tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/integration-smoke.yml'
+      - 'integrations/**'
+      - '.gitmodules'
+      - 'valeron/**'
+      - 'tests/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  n8n:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch original template library
+        run: git submodule update --init integrations/n8n-templates
+      - name: Inventory actual JSON templates
+        run: |
+          python -m pip install -r requirements.txt
+          python -m valeron.hub inventory integrations/n8n-templates /tmp/inventory.json
+          python -c "import json; a=json.load(open('/tmp/inventory.json')); print('Recognized workflows:',len(a)); assert a"
+      - name: Start isolated official n8n runtime
+        run: |
+          docker run -d --name n8n-smoke -p 127.0.0.1:5678:5678 -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_VERSION_NOTIFICATIONS_ENABLED=false docker.n8n.io/n8nio/n8n:latest
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:5678/healthz; then exit 0; fi
+            sleep 2
+          done
+          docker logs --tail 80 n8n-smoke
+          exit 1
+      - name: Clean up
+        if: always()
+        run: docker rm -f n8n-smoke || true
+  postiz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch original Postiz source
+        run: git submodule update --init integrations/postiz
+      - name: Configure isolated upstream stack
+        working-directory: integrations/postiz
+        run: |
+          python - <<'PY'
+          import secrets
+          from pathlib import Path
+          Path('compose.smoke.yaml').write_text("services:\n  postiz:\n    ports: !override\n      - '127.0.0.1:4007:5000'\n    environment:\n      JWT_SECRET: '"+secrets.token_hex(32)+"'\n      DISABLE_REGISTRATION: 'true'\n")
+          PY
+          docker compose -f docker-compose.yaml -f compose.smoke.yaml config --quiet
+      - name: Start upstream containers without social credentials
+        working-directory: integrations/postiz
+        run: |
+          docker compose -f docker-compose.yaml -f compose.smoke.yaml up -d postiz temporal
+          for attempt in $(seq 1 90); do
+            if curl -fsSL --max-time 5 http://127.0.0.1:4007/ >/dev/null; then echo 'Postiz HTTP reachable'; exit 0; fi
+            sleep 3
+          done
+          docker compose -f docker-compose.yaml -f compose.smoke.yaml ps
+          exit 1
+      - name: Clean up
+        if: always()
+        working-directory: integrations/postiz
+        run: docker compose -f docker-compose.yaml -f compose.smoke.yaml down -v --remove-orphans || true
