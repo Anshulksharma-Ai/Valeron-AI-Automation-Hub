@@ -1,0 +1,24 @@
+{
+  "id": "order-profit-demo",
+  "source": "https://timesofindia.indiatimes.com/technology/tech-news/have-an-app-idea-but-cant-code-heres-how-ai-can-help-you-build-it/articleshow/136518182.cms",
+  "evidence": "Recent Dec 7 AI-assisted app building coverage; not a measured Instagram viral trend. Original local browser calculator demo.",
+  "hooks": [
+    "999 rupees. What's your actual profit?",
+    "Your 999 rupee sale is not your profit.",
+    "Build an order profit calculator with ChatGPT."
+  ],
+  "beats": [
+    "999 rupees. What's your actual profit?",
+    "Ask ChatGPT for an order profit calculator.",
+    "Include product cost, shipping, and platform fees.",
+    "Save the HTML file. Open it locally.",
+    "Here's the demo. Nine ninety-nine, minus eight hundred.",
+    "You keep one ninety-nine, before other expenses.",
+    "Change the fees and test again.",
+    "Save this calculator idea for your next order."
+  ],
+  "caption": "Build an order profit calculator with ChatGPT and one HTML file.\n\nFor a sample ₹999 order, subtract ₹500 product cost, ₹100 shipping and ₹200 platform fees. That leaves ₹199 before other expenses and taxes. Use your actual costs, and test the AI-generated calculator before relying on it. This is a local demo, not a claim about earnings.\n\nSave this tutorial.\n#ChatGPT #AITools #EcommerceTips #HTML #ProfitCalculator",
+  "keywords": "ChatGPT,order profit calculator,HTML",
+  "music": "Original synthesized score, no copyrighted song",
+  "language": "English neural narration"
+}
