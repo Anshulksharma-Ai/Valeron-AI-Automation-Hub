@@ -22,21 +22,31 @@ jobs:
           git submodule update --init integrations/instagram-agent-skill
           test "$(git -C integrations/instagram-agent-skill rev-parse HEAD)" = d03c56bb598be770c60b201f94237e5d1a4268a6
           python -m pip install 'piper-tts==1.3.0' 'Pillow>=11,<13'
-          command -v ffmpeg
-          command -v google-chrome
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install 'playwright==1.51.0'
+          python -m playwright install --with-deps chromium
           mkdir -p "$RUNNER_TEMP/profit"
       - name: Browser test and genuine screenshots
         run: |
           set -euo pipefail
-          PAGE="file://$PWD/examples/order-profit.html"
-          google-chrome --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=1000 --dump-dom "$PAGE" > "$RUNNER_TEMP/profit/normal.html"
-          grep -q 'data-profit="199"' "$RUNNER_TEMP/profit/normal.html"
-          google-chrome --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=1000 --dump-dom "$PAGE?stage=higher" > "$RUNNER_TEMP/profit/higher.html"
-          grep -q 'data-profit="99"' "$RUNNER_TEMP/profit/higher.html"
-          for state in normal higher; do
-            google-chrome --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --window-size=620,570 --virtual-time-budget=1000 --screenshot="$RUNNER_TEMP/profit/$state.png" "$PAGE?stage=$state"
-            test -s "$RUNNER_TEMP/profit/$state.png"
-          done
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          import os
+          root=Path(os.environ["RUNNER_TEMP"])/"profit"
+          with sync_playwright() as p:
+              browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+              page=browser.new_page(viewport={"width":620,"height":570},device_scale_factor=1)
+              page.goto(Path("examples/order-profit.html").resolve().as_uri())
+              assert page.locator("body").get_attribute("data-profit")=="199"
+              page.screenshot(path=str(root/"normal.png"))
+              page.locator("#fees").fill("300")
+              assert page.locator("body").get_attribute("data-profit")=="99"
+              page.screenshot(path=str(root/"higher.png"))
+              browser.close()
+          print("Browser verified: 199 and 99")
+          PY
       - name: Fetch previously reviewed neural voice
         run: |
           BASE=https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/john/medium
