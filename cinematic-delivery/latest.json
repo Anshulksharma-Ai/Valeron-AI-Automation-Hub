@@ -1,0 +1,63 @@
+{
+  "run_id": "48872914180",
+  "created_at": "2026-12-11T20:50:54.410096+00:00",
+  "media_path": "cinematic-delivery/48872914180/reel.mp4",
+  "duration": 24.933008,
+  "audio_verified": true,
+  "editorial": {
+    "topic": "Relatable self-growth: feeling behind in December",
+    "language": "English narration; Hinglish caption",
+    "trend_basis": "Account analytics: 4 December relatable Reel 1744 views; seasonal New Year angle is editorial, not a verified viral trend",
+    "caption": "Feeling behind as the year ends? Apni progress ko kisi aur ki timeline se compare mat karo. The quiet work you do today matters more than the noise around you. Save this for the days you doubt yourself. — Anshul Kumar Sharma | Valeron Group",
+    "hashtags": [
+      "#SelfGrowth",
+      "#RelatableReels",
+      "#EntrepreneurMindset",
+      "#Discipline",
+      "#AnshulRare"
+    ],
+    "scenes": [
+      {
+        "clip_id": "9847365",
+        "voice": "December makes everyone feel like they are running out of time.",
+        "hook": "FEELING BEHIND?"
+      },
+      {
+        "clip_id": "36178907",
+        "voice": "You see their milestones, but never the work behind them.",
+        "hook": "STOP COMPARING"
+      },
+      {
+        "clip_id": "5483203",
+        "voice": "Your life is not a race against someone else's calendar.",
+        "hook": "YOUR OWN TIMELINE"
+      },
+      {
+        "clip_id": "36178907",
+        "voice": "Pick one skill. Solve one problem. Make tomorrow count.",
+        "hook": "ONE STEP TODAY"
+      },
+      {
+        "clip_id": "9847365",
+        "voice": "You do not need a perfect year. You need a stronger next chapter.",
+        "hook": "YOUR NEXT CHAPTER"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "url": "https://www.pexels.com/video/9847365/",
+      "credit": "CityXcape"
+    },
+    {
+      "url": "https://www.pexels.com/video/36178907/",
+      "credit": "Reynaldo Yodia"
+    },
+    {
+      "url": "https://www.pexels.com/video/5483203/",
+      "credit": "cottonbro studio"
+    }
+  ],
+  "status": "preview_only",
+  "published": false
+}
