@@ -19,14 +19,18 @@ python -m valeron.hub draft input.mp4 output/draft-001 --channel instagram --cap
 python -m unittest discover -s tests -v
 ```
 
-## Original n8n workflow library
+## Complete upstream source dependencies
+
+All three projects are pinned as Git submodules rather than rewritten or flattened into Valeron source. A GitHub ZIP of the parent repository does not include submodule files. To fetch the complete n8n library and Postiz source:
 
 ```sh
-git clone https://github.com/Anshulksharma-Ai/Valeron-n8n-templates.git vendor/n8n-templates
-python -m valeron.hub inventory vendor/n8n-templates output/inventory.json
+git clone https://github.com/Anshulksharma-Ai/Valeron-AI-Automation-Hub.git
+cd Valeron-AI-Automation-Hub
+git submodule update --init integrations/n8n-templates integrations/postiz
+python -m valeron.hub inventory integrations/n8n-templates output/inventory.json
 ```
 
-The original fork was verified against upstream tree `827110332c21cbe000ab13f6d292d5adb1f1f8db` (415 files, 369 JSON files, on 2026-12-12). The inventory is static analysis, not a security guarantee; no template is executed. This is an on-demand reference, not a vendored copy.
+Trends-MCP is linked at the original upstream revision for source inspection; no redistribution license was identified. Obtain applicable permission before copying, modifying or deploying its code. Do not blindly run upstream workflows. Submodule checkout is not server installation, authenticated integration, or activation. Review the pinned versions, notices and service prerequisites before runtime use.
 
 ## Trend intake and scoring
 

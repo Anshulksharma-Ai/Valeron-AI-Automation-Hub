@@ -1,0 +1,11 @@
+[submodule "n8n-templates"]
+	path = integrations/n8n-templates
+	url = https://github.com/Anshulksharma-Ai/Valeron-n8n-templates.git
+
+[submodule "trends-mcp"]
+	path = integrations/trends-mcp
+	url = https://github.com/rugvedp/Trends-MCP.git
+
+[submodule "postiz"]
+	path = integrations/postiz
+	url = https://github.com/gitroomhq/postiz-app.git
