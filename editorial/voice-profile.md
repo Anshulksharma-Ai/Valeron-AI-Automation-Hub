@@ -1,0 +1,2 @@
+# Editorial voice (provisional)
+Audience: Indian learners and aspiring entrepreneurs. Format: faceless original practical AI and automation tutorials, conversational Hinglish when licensed narration supports it. No greeting, no fake earnings, no stock actor presented as Anshul, no generic motivational filler. Show actual reproducible demo and concrete outcome. Clear spoken hook and distinct on-screen hook; one useful CTA. Subtle Valeron watermark. User reviews the actual video before release. Do not infer personal biography or speech style from competitor footage.

@@ -5,3 +5,5 @@
 - postiz: https://github.com/gitroomhq/postiz-app.git — `9e77f126677cbd5cb103d6a006382fcc11a373f2` (checkout: `integrations/postiz`)
 
 These links preserve the full source at the pinned revisions. No upstream source is claimed as Valeron-authored. The Trends-MCP link is for inspection until permission is established. n8n runtime is a separate service; the n8n submodule is the template library. Postiz and Trends-MCP are not deployed by this commit. See THIRD_PARTY.md for licensing.
+
+- Instagram agent skill: https://github.com/Jakeschincariol/instagram-agent-skill — `d03c56bb598be770c60b201f94237e5d1a4268a6` (MIT; original author Jake Schincariol). Full source pinned as fourth submodule. No account permissions or posting code granted by this addition.

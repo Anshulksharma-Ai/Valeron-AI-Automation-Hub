@@ -9,3 +9,7 @@
 [submodule "postiz"]
 	path = integrations/postiz
 	url = https://github.com/gitroomhq/postiz-app.git
+
+[submodule "instagram-agent-skill"]
+	path = integrations/instagram-agent-skill
+	url = https://github.com/Jakeschincariol/instagram-agent-skill.git
