@@ -1,0 +1,54 @@
+name: Daily Valeron media draft
+on:
+  schedule:
+    - cron: '30 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/daily-media.yml'
+      - 'valeron/cloud_daily.py'
+      - 'tests/test_cloud_daily.py'
+permissions:
+  contents: read
+concurrency:
+  group: valeron-daily-media
+  cancel-in-progress: false
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch original n8n template source
+        run: git submodule update --init integrations/n8n-templates
+      - name: Install free media tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install -r requirements.txt
+      - name: Validate original template and prepare safe research subset
+        run: |
+          python -m unittest discover -s tests -v
+          mkdir -p "$RUNNER_TEMP/valeron"
+          chmod 777 "$RUNNER_TEMP/valeron"
+          python -m valeron.cloud_daily prepare integrations/n8n-templates "$RUNNER_TEMP/valeron/workflow.json"
+      - name: Execute reviewed workflow with shared ephemeral state
+        run: |
+          IMAGE='docker.n8n.io/n8nio/n8n@sha256:9a233a6b05e1265c17b6969e4e8514529981cb2b9711c8b8e3d5be2b6b44eb03'
+          docker volume create valeron-smoke-data >/dev/null
+          docker run --rm -v valeron-smoke-data:/home/node/.n8n -v "$RUNNER_TEMP/valeron:/work:ro" -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_VERSION_NOTIFICATIONS_ENABLED=false "$IMAGE" import:workflow --input=/work/workflow.json
+          docker run --rm -v valeron-smoke-data:/home/node/.n8n -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_VERSION_NOTIFICATIONS_ENABLED=false "$IMAGE" execute --id=ValeronDailyHN01 --rawOutput > "$RUNNER_TEMP/valeron/result.json"
+      - name: Render branded draft from actual research output
+        run: python -m valeron.cloud_daily render "$RUNNER_TEMP/valeron/result.json" output/daily
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valeron-daily-media
+          path: output/daily/
+          retention-days: 3
+          if-no-files-found: error
+      - name: Clean up ephemeral runtime
+        if: always()
+        run: docker volume rm valeron-smoke-data || true

@@ -1,0 +1,9 @@
+# Card-free cloud-only workflow
+
+The public GitHub repository runs a bounded daily, credential-free draft pipeline at 11:00 IST (schedule may be delayed). GitHub Actions standard public-repository runners are free; artifacts expire after three days and are public-repository artifacts, so never add private business data or account credentials. The selected original n8n workflow is "Hacker News to Video Content" by AlexK1919; the runner retains its manual trigger, Hacker News and Limit nodes, and removes paid APIs and publishing nodes. It makes a text-based, watermarked video from validated public research. No media is posted to social accounts. If source retrieval fails, the job fails rather than fabricating a result.
+
+Phone: open the repository Actions tab, select Daily Valeron media draft, select a run and download its artifact. Use Run workflow for manual execution when enabled.
+
+The dashboard/ directory is a static public-safe status page suitable for Cloudflare Pages. Connect this exact repository in the Cloudflare dashboard, select no framework, output directory dashboard, and no build command. Vercel deployment requires an eligible existing plan for commercial use; do not use Hobby for business or enable paid services automatically. The Cloudflare account is not connected in this chat; no Pages project or DNS record has been created.
+
+Supabase private database and Cloudflare R2 storage are not connected to this pipeline yet. Do not put secret or service-role keys into this public repo. Use a dedicated least-privilege credential and protected GitHub environment when configuring storage; enforce retention/quotas. GitHub artifacts are the working fallback, not permanent storage. Original Trends-MCP and Postiz are retained as pinned source references with successful isolated startup tests, not live services. Social OAuth/approved publishing requires authorized service access. No full-time container server is provisioned.

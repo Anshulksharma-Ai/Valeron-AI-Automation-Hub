@@ -47,3 +47,7 @@ Read [integration guide](docs/INTEGRATIONS.md) for n8n, Trends-MCP and Postiz. L
 ## Persistent deployment
 
 The private-by-default Docker host setup is documented in [deploy/README.md](deploy/README.md). Configuration is prepared; a dedicated persistent host and social account authorization are required. No production server has been provisioned.
+
+## Cloud-only scheduled drafts
+
+See [cloud-only setup](docs/CLOUD_ONLY.md) and [daily media runs](https://github.com/Anshulksharma-Ai/Valeron-AI-Automation-Hub/actions/workflows/daily-media.yml). Daily research and watermarked video drafts use a reviewed original n8n template subset. No social publishing, paid APIs or private data. The static dashboard is in `dashboard/`.
