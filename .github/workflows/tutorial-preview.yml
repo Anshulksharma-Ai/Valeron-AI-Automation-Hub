@@ -1,0 +1,38 @@
+name: Original motion graphics tutorial
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tutorial-preview.yml','valeron/tutorial_motion.py','examples/expense-tracker.html']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install rendering dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install 'piper-tts==1.3.0' 'Pillow>=11,<13'
+      - name: Fetch reviewed English voice
+        run: |
+          mkdir -p "$RUNNER_TEMP/tutorial"
+          BASE=https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/john/medium
+          curl -fL --max-time 90 "$BASE/en_US-john-medium.onnx" -o "$RUNNER_TEMP/tutorial/voice.onnx"
+          curl -fL --max-time 30 "$BASE/en_US-john-medium.onnx.json" -o "$RUNNER_TEMP/tutorial/voice.onnx.json"
+      - name: Render and validate original tutorial
+        run: python -m valeron.tutorial_motion "$RUNNER_TEMP/tutorial" output/tutorial/reel.mp4 "$RUNNER_TEMP/tutorial/voice.onnx"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tutorial-preview
+          path: output/tutorial/
+          retention-days: 3
+          if-no-files-found: error
