@@ -38,6 +38,7 @@ jobs:
           set -euo pipefail
           python - <<'PY'
           import json, os, pathlib, shutil, re
+          from datetime import datetime, timezone
           from urllib.parse import urlparse
           root=pathlib.Path(os.environ["RUNNER_TEMP"])
           src=root/"delivery"
@@ -51,13 +52,15 @@ jobs:
           parsed=urlparse(url)
           assert parsed.scheme=="https" and parsed.netloc=="news.ycombinator.com" and parsed.path=="/item" and re.fullmatch(r"id=\d+",parsed.query)
           assert 1<=len(title)<=180
+          created=datetime.fromisoformat(selected["source_created_at"])
+          assert 0<=(datetime.now(timezone.utc)-created).total_seconds()<=172800
           dst=pathlib.Path("public-delivery")/run
           dst.mkdir(parents=True,exist_ok=True)
           video=src/"valeron-draft.mp4"
           assert video.is_file() and 1000<video.stat().st_size<10_000_000
           assert b"ftyp" in video.open("rb").read(32)
           shutil.copyfile(video,dst/"valeron-draft.mp4")
-          manifest={"run_id":run,"generated_at":record["generated_at"],"title":title,"source_url":url,"media_path":str(dst/"valeron-draft.mp4"),"state":"draft_only","published":False}
+          manifest={"run_id":run,"generated_at":record["generated_at"],"title":title,"source_created_at":created.isoformat(),"source_url":url,"media_path":str(dst/"valeron-draft.mp4"),"state":"draft_only","published":False}
           (dst/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
           pathlib.Path("public-delivery/latest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
           PY

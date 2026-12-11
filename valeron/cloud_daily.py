@@ -22,8 +22,8 @@ def prepare(root, destination):
         n = {k:n[k] for k in ("name","id","type","typeVersion","position","parameters")}
         nodes.append(n)
     # Restrict the selected public research step; all paid, write and publishing nodes excluded.
-    nodes[1]["parameters"] = {"resource":"all","additionalFields":{}}
-    nodes[2]["parameters"] = {"keep":"firstItems","maxItems":5}
+    nodes[1]["parameters"] = {"resource":"all","operation":"getAll","returnAll":False,"limit":50,"additionalFields":{"tags":["front_page"]}}
+    nodes[2]["parameters"] = {"keep":"firstItems","maxItems":30}
     wf = {"id":WORKFLOW_ID,"name":"Valeron HN research (adapted from AlexK1919)",
           "active":False,"nodes":nodes,"settings":{"executionOrder":"v1"},
           "connections":{names[i]:{"main":[[{"node":names[i+1],"type":"main","index":0}]]} for i in range(2)}}
@@ -50,8 +50,13 @@ def extract(raw):
                     j=item.get("json",{})
                     title=str(j.get("title") or j.get("story_title") or "").strip()
                     ident=str(j.get("objectID") or j.get("id") or "")
-                    if title and ident.isdigit():
-                        records.append({"title":title[:180],"source_url":"https://news.ycombinator.com/item?id="+ident})
+                    try:
+                        created=datetime.fromtimestamp(float(j["created_at_i"]),tz=timezone.utc)
+                    except (KeyError,ValueError,TypeError,OverflowError,OSError):
+                        continue
+                    age=(datetime.now(timezone.utc)-created).total_seconds()
+                    if title and len(title)<=180 and ident.isdigit() and 0<=age<=172800:
+                        records.append({"title":title,"source_url":"https://news.ycombinator.com/item?id="+ident,"source_created_at":created.isoformat()})
         if records: return records[:5]
     raise RuntimeError("No validated Hacker News records returned by n8n; no fabricated trend")
 
