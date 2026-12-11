@@ -1,0 +1,38 @@
+name: Correct logo reel subtitles and deliver
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/logo-corrected.yml','valeron/logo_corrected.py']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  correct:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 48891176700
+          name: logo-voice-review
+          path: /tmp/logo-review
+      - name: Correct script and preserve existing narration
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python3 valeron/logo_corrected.py /tmp/logo-review
+          ffmpeg -v error -y -i /tmp/logo-review/reel.mp4 -vf "drawbox=x=40:y=1435:w=950:h=190:color=0x0e1626:t=fill,ass=/tmp/logo-review/corrected.ass" -c:v libx264 -threads 4 -preset veryfast -crf 20 -c:a copy -movflags +faststart /tmp/logo-review/corrected.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_type,width,height -of json /tmp/logo-review/corrected.mp4
+      - name: Deliver corrected original video
+        run: |
+          git fetch origin public-media
+          git worktree add --detach /tmp/delivery origin/public-media
+          cd /tmp/delivery
+          mkdir -p public-delivery/logo-corrected
+          cp /tmp/logo-review/corrected.mp4 public-delivery/logo-corrected/reel.mp4
+          git config user.name valeron-media-bot
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public-delivery/logo-corrected/reel.mp4
+          git commit -m 'Deliver corrected Roman Hinglish subtitles with original narration'
+          git push origin HEAD:public-media
