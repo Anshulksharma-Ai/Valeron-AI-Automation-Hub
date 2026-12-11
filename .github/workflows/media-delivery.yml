@@ -1,0 +1,71 @@
+name: Public media delivery
+on:
+  workflow_run:
+    workflows: ["Daily Valeron media draft"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths: ['.github/workflows/media-delivery.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: valeron-public-media
+  cancel-in-progress: false
+jobs:
+  deliver:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: public-media
+      - name: Fetch most recent trusted successful media run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          RUN=$(gh run list --repo "$REPO" --workflow daily-media.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          test -n "$RUN"
+          gh run download "$RUN" --repo "$REPO" --name valeron-daily-media --dir "$RUNNER_TEMP/delivery"
+          printf '%s\n' "$RUN" > "$RUNNER_TEMP/media-run"
+      - name: Validate and copy public-only media
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, pathlib, shutil, re
+          from urllib.parse import urlparse
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])
+          src=root/"delivery"
+          run=(root/"media-run").read_text().strip()
+          assert run.isdecimal()
+          record=json.loads((src/"report.json").read_text())
+          selected=record["selected"]
+          assert record["status"]=="draft_only" and record["published"] is False
+          title=str(selected["title"]).strip()
+          url=str(selected["source_url"])
+          parsed=urlparse(url)
+          assert parsed.scheme=="https" and parsed.netloc=="news.ycombinator.com" and parsed.path=="/item" and re.fullmatch(r"id=\d+",parsed.query)
+          assert 1<=len(title)<=180
+          dst=pathlib.Path("public-delivery")/run
+          dst.mkdir(parents=True,exist_ok=True)
+          video=src/"valeron-draft.mp4"
+          assert video.is_file() and 1000<video.stat().st_size<10_000_000
+          assert b"ftyp" in video.open("rb").read(32)
+          shutil.copyfile(video,dst/"valeron-draft.mp4")
+          manifest={"run_id":run,"generated_at":record["generated_at"],"title":title,"source_url":url,"media_path":str(dst/"valeron-draft.mp4"),"state":"draft_only","published":False}
+          (dst/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
+          pathlib.Path("public-delivery/latest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
+          PY
+      - name: Save media to dedicated public branch
+        run: |
+          git config user.name "valeron-media-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- public-delivery/
+          if git diff --cached --quiet; then echo 'Already delivered'; exit 0; fi
+          git commit -m "Deliver public Valeron media draft"
+          git push origin HEAD:public-media
