@@ -1,0 +1,117 @@
+[
+  {
+    "id": "nano-banana-3",
+    "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
+    "evidence": "Google announcement updated Dec 9; not proof of viral performance",
+    "hooks": [
+      "One product photo. Three different creative directions.",
+      "Can Nano Banana 3 redesign your product photo?",
+      "Test Nano Banana 3 before making your next ad."
+    ],
+    "beats": [
+      "One product photo. Three different creative directions.",
+      "Start with your own product image.",
+      "Try a clean studio background first.",
+      "Next, request a contrasting lifestyle setting.",
+      "Then test a close-up composition.",
+      "Compare the product shape and label.",
+      "AI can distort details. Check every output.",
+      "Save these three creative directions."
+    ],
+    "caption": "Test three creative directions with Nano Banana 3.\n\nUse your own product image to explore a studio background, lifestyle setting and close-up composition. Verify that the product and labels remain accurate before using an AI image commercially. Availability and limits may vary.\n\nSave this tutorial.\n#NanoBanana3 #GeminiAI #ProductPhotography #AITools",
+    "keywords": "Nano Banana 3,product image,AI image",
+    "visual": "Record actual Gemini image-generation results from owned or licensed product photo; zoom into inaccuracies; do not fabricate output."
+  },
+  {
+    "id": "github-pages",
+    "source": "https://docs.github.com/en/pages/quickstart",
+    "evidence": "Official documentation; evergreen tutorial, not a measured trend",
+    "hooks": [
+      "Your first portfolio can cost zero in hosting.",
+      "One HTML file can become a public website.",
+      "GitHub Pages can host your static portfolio."
+    ],
+    "beats": [
+      "One HTML file can become a public website.",
+      "Create a public GitHub repository.",
+      "Add your own index.html file.",
+      "Open Settings, then Pages.",
+      "Choose your publishing source.",
+      "Wait for deployment to complete.",
+      "Open the actual published link.",
+      "Save this for your first website."
+    ],
+    "caption": "Publish a simple portfolio with GitHub Pages.\n\nGitHub Free supports static website hosting from public repositories. Keep private keys and personal data out of the repository. This is for a portfolio or project, not a hosted backend or online store.\n\nSave this tutorial.\n#GitHubPages #HTML #WebDevelopment #Portfolio",
+    "keywords": "GitHub Pages,static website,portfolio",
+    "visual": "Demonstrate real public test repo Pages deployment; show resulting URL only once it works; no production changes."
+  },
+  {
+    "id": "rss-workflow",
+    "source": "https://n8n.io/workflows/21101-create-local-content-draft-ideas-from-rss-feeds-to-google-sheets/",
+    "evidence": "Official n8n template listing; self-hosting and credentials needed; no claim of free always-on service",
+    "hooks": [
+      "Turn your RSS feeds into content ideas.",
+      "Three nodes can organize your news research.",
+      "Stop collecting news links by hand."
+    ],
+    "beats": [
+      "Turn your RSS feeds into content ideas.",
+      "Choose a trustworthy public RSS feed.",
+      "Pull the latest titles and links.",
+      "Remove duplicates using each article URL.",
+      "Send the new rows to a spreadsheet.",
+      "Add your own editorial angle.",
+      "Verify each source before you publish.",
+      "Save this RSS workflow idea."
+    ],
+    "caption": "Organize your content research with an n8n RSS workflow.\n\nUse an RSS feed, deduplication and Google Sheets to keep a reviewable list of article sources. Running n8n and connecting Sheets requires suitable hosting and credentials. Verify every article before drafting.\n\nSave this workflow idea.\n#n8n #RSS #Automation #ContentResearch",
+    "keywords": "n8n,RSS workflow,Google Sheets",
+    "visual": "Show a real isolated n8n research run or explicitly label diagram; do not fake a spreadsheet connection."
+  },
+  {
+    "id": "gemini-live-translate",
+    "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/",
+    "evidence": "Google announcement Dec 2; local availability not tested",
+    "hooks": [
+      "Two languages. One conversation.",
+      "Test Gemini Live Translate with two phrases.",
+      "Can AI translate a conversation in real time?"
+    ],
+    "beats": [
+      "Two languages. One conversation.",
+      "Open a supported translation experience.",
+      "Select the available language pair.",
+      "Try one short everyday sentence.",
+      "Listen to the translated response.",
+      "Repeat with a different phrase.",
+      "Check the meaning with a fluent speaker.",
+      "Save this real-time translation test."
+    ],
+    "caption": "Try a real-time translation test with Gemini Live Translate.\n\nGoogle announced its updated live translation capabilities on December 2. Check availability in your region and supported languages. Verify translations before relying on them for important conversations.\n\nSave this test.\n#GeminiAI #Translation #AITools #LanguageLearning",
+    "keywords": "Gemini Live Translate,real-time translation",
+    "visual": "Capture actual eligible app test with consent; if unavailable hold draft."
+  },
+  {
+    "id": "gemini-notebook",
+    "source": "https://blog.google/innovation-and-ai/products/gemini-notebook/three-tips-study-gemini-notebook/",
+    "evidence": "Google Oct 16 feature announcement; evergreen study use, not recent viral evidence",
+    "hooks": [
+      "Turn your notes into a practice quiz.",
+      "One set of notes. Five practice questions.",
+      "Test yourself before reading your notes again."
+    ],
+    "beats": [
+      "One set of notes. Five practice questions.",
+      "Open Gemini Notebook with your own notes.",
+      "Choose the available quiz feature.",
+      "Generate practice questions from the material.",
+      "Answer without looking at the source.",
+      "Check every explanation against your notes.",
+      "Mark the questions you got wrong.",
+      "Save this study workflow."
+    ],
+    "caption": "Turn your study notes into a Gemini Notebook practice quiz.\n\nUse your own course material and test your understanding. Cross-check the generated answers against your notes. Feature access and limits may vary.\n\nSave this study workflow.\n#GeminiNotebook #StudyTips #AITools #Learning",
+    "keywords": "Gemini Notebook,practice quiz,study notes",
+    "visual": "Record actual quiz generation using original notes; show one question and source verification."
+  }
+]

@@ -1,0 +1,28 @@
+name: Instagram editorial preflight
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['editorial/batch-*.json','valeron/editorial_preflight.py','.github/workflows/instagram-editorial-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch pinned public MIT skill only
+        run: |
+          git submodule update --init integrations/instagram-agent-skill
+          test "$(git -C integrations/instagram-agent-skill rev-parse HEAD)" = "d03c56bb598be770c60b201f94237e5d1a4268a6"
+      - name: Run offline editorial checks on non-sensitive draft text
+        run: python3 valeron/editorial_preflight.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: editorial-preflight
+          path: output/editorial/report.json
+          if-no-files-found: error
+          retention-days: 3
