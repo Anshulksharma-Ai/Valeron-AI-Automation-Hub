@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/cinematic-preview.yml','valeron/cinematic.py']
+    paths: ['.github/workflows/cinematic-preview.yml','valeron/cinematic.py','editorial/next.json']
 permissions:
   contents: read
 jobs:
@@ -36,7 +36,7 @@ jobs:
           curl -fL --retry 1 --max-time 30 "$BASE/en_US-john-medium.onnx.json" -o voice.onnx.json
       - name: Render and validate cinematic preview
         run: |
-          python -m valeron.cinematic "$RUNNER_TEMP/cinematic" output/cinematic/reel.mp4 "$RUNNER_TEMP/cinematic/voice.onnx"
+          python -m valeron.cinematic "$RUNNER_TEMP/cinematic" output/cinematic/reel.mp4 "$RUNNER_TEMP/cinematic/voice.onnx" --editorial editorial/next.json
       - uses: actions/upload-artifact@v4
         with:
           name: cinematic-preview

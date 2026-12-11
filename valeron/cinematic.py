@@ -28,10 +28,33 @@ def score(path,duration,beats):
     with wave.open(str(path),"wb") as f:f.setnchannels(1);f.setsampwidth(2);f.setframerate(sr);f.writeframes(out.tobytes())
 def ass_time(t):
     cs=round(t*100);return f"{cs//360000}:{cs//6000%60:02}:{cs//100%60:02}.{cs%100:02}"
-def render(work,out,model):
+def load_editorial(path):
+    data=json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(data,dict) or not isinstance(data.get("scenes"),list) or not 4<=len(data["scenes"])<=6:
+        raise ValueError("Editorial requires 4–6 scenes")
+    allowed={item[0]:item[1] for item in SCENES}
+    scenes=[]
+    for item in data["scenes"]:
+        clip=str(item["clip_id"]);line=str(item["voice"]).strip();hook=str(item["hook"]).strip()
+        if clip not in allowed or not 10<=len(line)<=125 or not 2<=len(hook)<=32:
+            raise ValueError("Invalid scene")
+        if any(c in line+hook for c in "{}\\\n\r"):
+            raise ValueError("Unsafe subtitle text")
+        scenes.append((clip,allowed[clip],line,hook))
+    if len({s[2] for s in scenes})!=len(scenes) or len({s[0] for s in scenes})<3:
+        raise ValueError("Repeated narration or insufficient visual variety")
+    if not isinstance(data.get("caption"),str) or not 30<=len(data["caption"])<=1200:
+        raise ValueError("Caption missing")
+    if not isinstance(data.get("hashtags"),list) or not 1<=len(data["hashtags"])<=5 or any(not isinstance(h,str) or not h.startswith("#") or not h[1:].isalnum() for h in data["hashtags"]):
+        raise ValueError("1–5 relevant hashtags required")
+    if len(set(data["hashtags"]))!=len(data["hashtags"]):raise ValueError("Duplicate tags")
+    return scenes,data
+
+def render(work,out,model,editorial=None):
+    scenes,meta=load_editorial(editorial) if editorial else (SCENES,{})
     work=Path(work).resolve();out=Path(out).resolve();out.parent.mkdir(parents=True,exist_ok=True)
     durations=[];concat=[];captions=[];elapsed=0
-    for i,(id,credit,line,hook) in enumerate(SCENES):
+    for i,(id,credit,line,hook) in enumerate(scenes):
         source=work/(id+".mp4"); voice=work/f"voice{i}.wav"
         if not source.exists():raise RuntimeError("Missing licensed footage "+id)
         # Neural voice; no external inference API.
@@ -74,7 +97,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     run("ffmpeg","-v","error","-y","-i",str(joined),"-i",str(music),"-vf","ass="+str(subtitle),"-filter_complex","[0:a]volume=1.4[vo];[1:a]volume=0.55[m];[vo][m]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.92[a]","-map","0:v","-map","[a]","-c:v","libx264","-preset","veryfast","-crf","21","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",str(out))
     p=probe(out);v=next(s for s in p["streams"] if s["codec_type"]=="video");a=next(s for s in p["streams"] if s["codec_type"]=="audio")
     duration=float(p["format"]["duration"]);assert 15<=duration<=40 and v["width"]==720 and v["height"]==1280 and a["codec_name"]=="aac"
-    report={"created_at":datetime.now(timezone.utc).isoformat(),"duration":duration,"size":out.stat().st_size,"voice":"Piper en_US-john-medium (public-domain dataset)","score":"original procedural score","sources":[{"url":"https://www.pexels.com/video/"+id+"/","credit":credit} for id,credit in dict((s[0],s[1]) for s in SCENES).items()],"script":[s[2] for s in SCENES],"status":"preview_only","audio_verified":True,"publication":"not authorized for automatic publication until creative review"}
+    report={"created_at":datetime.now(timezone.utc).isoformat(),"duration":duration,"size":out.stat().st_size,"voice":"Piper en_US-john-medium (public-domain dataset)","score":"original procedural score","sources":[{"url":"https://www.pexels.com/video/"+id+"/","credit":credit} for id,credit in dict((s[0],s[1]) for s in scenes).items()],"script":[s[2] for s in scenes],"status":"preview_only","audio_verified":True,"editorial":meta,"publication":"not authorized for automatic publication until creative review"}
     out.with_suffix(".json").write_text(json.dumps(report,indent=2))
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("work");p.add_argument("output");p.add_argument("model");a=p.parse_args();render(a.work,a.output,a.model)
+    p=argparse.ArgumentParser();p.add_argument("work");p.add_argument("output");p.add_argument("model");p.add_argument("--editorial");a=p.parse_args();render(a.work,a.output,a.model,a.editorial)
