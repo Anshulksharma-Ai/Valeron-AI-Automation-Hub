@@ -1,0 +1,47 @@
+name: Original CSV motion Reel
+on:
+  push:
+    branches: [main]
+    paths: ['examples/csv-chart-motion.html','valeron/csv_motion.py','.github/workflows/csv-motion.yml']
+permissions:
+  contents: write
+concurrency:
+  group: valeron-public-media
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare reviewed rendering dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python -m pip install 'playwright==1.51.0' 'Pillow>=11,<13'
+          python -m playwright install --with-deps chromium
+      - name: Test actual browser demo and render full HD
+        run: python valeron/csv_motion.py "$RUNNER_TEMP/csv-motion"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: csv-motion-preview
+          path: |
+            ${{ runner.temp }}/csv-motion/reel.mp4
+            ${{ runner.temp }}/csv-motion/contact.jpg
+            ${{ runner.temp }}/csv-motion/report.json
+          retention-days: 3
+      - name: Deliver original preview files to public media branch
+        run: |
+          git fetch origin public-media
+          git worktree add --detach "$RUNNER_TEMP/delivery" origin/public-media
+          cd "$RUNNER_TEMP/delivery"
+          mkdir -p public-delivery/csv-motion
+          cp "$RUNNER_TEMP/csv-motion/"{reel.mp4,contact.jpg,report.json} public-delivery/csv-motion/
+          git config user.name "valeron-media-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public-delivery/csv-motion
+          git diff --cached --quiet || git commit -m "Deliver original full HD CSV motion tutorial"
+          git push origin HEAD:public-media
