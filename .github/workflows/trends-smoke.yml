@@ -1,0 +1,51 @@
+name: Trends MCP startup test
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/trends-smoke.yml'
+      - 'integrations/trends-mcp'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trends:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch pinned original source for isolated testing
+        run: git submodule update --init integrations/trends-mcp
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install MCP dependencies
+        run: python -m pip install 'mcp>=1.12,<2' beautifulsoup4 youtube-comment-downloader yt-dlp requests
+      - name: Test actual MCP tool discovery without credentials or scraping
+        env:
+          tiktok: ''
+        run: |
+          python - <<'PY'
+          import asyncio, os, sys
+          from pathlib import Path
+          from mcp import ClientSession, StdioServerParameters
+          from mcp.client.stdio import stdio_client
+          source = Path('integrations/trends-mcp/src/server.py').resolve()
+          # Upstream assigns os.getenv("tiktok") to os.environ at import.
+          # Supply an empty string rather than a secret. Do not call TikTok.
+          # Upstream has no active __main__ runner; start its MCP instance explicitly.
+          launcher = "import os,runpy; os.environ.setdefault('tiktok',''); runpy.run_path(" + repr(str(source)) + ")['mcp'].run(transport='stdio')"
+          async def test():
+              params = StdioServerParameters(command=sys.executable,args=['-c',launcher],env={'tiktok':''})
+              async with stdio_client(params) as (r,w):
+                  async with ClientSession(r,w) as session:
+                      await session.initialize()
+                      result = await session.list_tools()
+                      names = {tool.name for tool in result.tools}
+                      expected = {'get_comments_yt','get_yt_trending_global','get_yt_trending_by_region','get_yt_video_info','tiktok_trending_global','get_this_weeks_reels_trends'}
+                      print('Discovered:', sorted(names))
+                      assert expected <= names, expected - names
+          asyncio.run(asyncio.wait_for(test(),timeout=45))
+          PY
