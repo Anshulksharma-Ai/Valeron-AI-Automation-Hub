@@ -9,3 +9,6 @@ These links preserve the full source at the pinned revisions. No upstream source
 - Instagram agent skill: https://github.com/Jakeschincariol/instagram-agent-skill — `d03c56bb598be770c60b201f94237e5d1a4268a6` (MIT; original author Jake Schincariol). Full source pinned as fourth submodule. No account permissions or posting code granted by this addition.
 
 - OpenWhispr: https://github.com/OpenWhispr/openwhispr — `b881e309aa0727fabb75f7761fbca50b4ed88e89` (MIT, OpenWhispr Team). Pinned fifth integration; local speech recognition reference, not a deployed desktop application or video renderer.
+
+- VoiceStudio: https://github.com/debpalash/VoiceStudio at f4f2213d6759eb8656e23923286bed0ed65ab2f7, AGPL-3.0, separate model licenses. Local API adapter only; no running server verified.
+- OpenFlow: https://github.com/ibuildstuffwithai/openflow at ae7b217ed93e60b5305c15d40da7c68397e7b406, AGPL-3.0; selected exact-name matching visual workflow builder provisionally; fal.ai generation is paid usage, disabled. Not a self-contained video model.

@@ -17,3 +17,11 @@
 [submodule "openwhispr"]
 	path = integrations/openwhispr
 	url = https://github.com/OpenWhispr/openwhispr.git
+
+[submodule "voicestudio"]
+	path = integrations/voicestudio
+	url = https://github.com/debpalash/VoiceStudio.git
+
+[submodule "openflow"]
+	path = integrations/openflow
+	url = https://github.com/ibuildstuffwithai/openflow.git
