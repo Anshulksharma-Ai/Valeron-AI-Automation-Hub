@@ -31,3 +31,7 @@ The pinned original is discoverable through its six MCP tools in the isolated sm
 Keep deploy/.runtime/ and service data volumes backed up with access control; losing encryption keys can make credentials unreadable. Back up PostgreSQL and n8n data using consistent documented procedures. Never use compose down -v on production. Monitor disk usage, health, logs, and restore testing. No automated import, external publishing, or unreviewed upstream updates are enabled.
 
 Official references: https://docs.n8n.io/hosting/installation/docker/ and https://docs.postiz.com/quickstart .
+
+## Cloudflare private access
+
+See [Cloudflare Tunnel setup](cloudflare/README.md) for optional protected hostnames and HTTPS overlays. A persistent Docker host is still required. No Cloudflare resources have been provisioned.

@@ -1,0 +1,7 @@
+services:
+  postiz:
+    environment:
+      MAIN_URL: https://postiz.valerongroup.in
+      FRONTEND_URL: https://postiz.valerongroup.in
+      NEXT_PUBLIC_BACKEND_URL: https://postiz.valerongroup.in/api
+      DISABLE_REGISTRATION: "true"
