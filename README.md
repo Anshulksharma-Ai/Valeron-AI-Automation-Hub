@@ -43,3 +43,7 @@ A compact gold V and white Valeron Group / valerongroup.in wordmark on a translu
 ## Runtime and publishing
 
 Read [integration guide](docs/INTEGRATIONS.md) for n8n, Trends-MCP and Postiz. Live runtimes, scheduled jobs, authentication, AI media generation and publishing are not included in the local starter. The `draft` command creates a watermarked export and draft metadata; it does not publish. No subscriptions or tokens are required for local features. See [third-party notices](THIRD_PARTY.md).
+
+## Persistent deployment
+
+The private-by-default Docker host setup is documented in [deploy/README.md](deploy/README.md). Configuration is prepared; a dedicated persistent host and social account authorization are required. No production server has been provisioned.
