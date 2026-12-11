@@ -1,0 +1,61 @@
+name: Cinematic media handoff
+on:
+  workflow_run:
+    workflows: ["Cinematic Valeron preview"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: valeron-public-media
+  cancel-in-progress: false
+jobs:
+  delivery:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: public-media
+      - name: Download and validate trusted creative preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          RUN=$(gh run list --repo "$REPO" --workflow cinematic-preview.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          test -n "$RUN"
+          gh run download "$RUN" --repo "$REPO" --name cinematic-preview --dir "$RUNNER_TEMP/creative"
+          printf '%s\n' "$RUN" > "$RUNNER_TEMP/creative-run"
+      - name: Prepare public media handoff for review
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, shutil
+          from datetime import datetime, timezone
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])
+          src=root/"creative";run=(root/"creative-run").read_text().strip()
+          assert run.isdecimal()
+          r=json.loads((src/"reel.json").read_text())
+          assert r["status"]=="preview_only" and r["audio_verified"] is True
+          assert 15<=r["duration"]<=40
+          editorial=r.get("editorial")
+          assert isinstance(editorial,dict) and editorial.get("caption") and editorial.get("hashtags")
+          created=datetime.fromisoformat(r["created_at"])
+          assert 0<=(datetime.now(timezone.utc)-created).total_seconds()<=86400
+          video=src/"reel.mp4"
+          assert 10000<video.stat().st_size<30000000 and b"ftyp" in video.open("rb").read(32)
+          dst=pathlib.Path("cinematic-delivery")/run;dst.mkdir(parents=True,exist_ok=True)
+          shutil.copyfile(video,dst/"reel.mp4")
+          manifest={"run_id":run,"created_at":r["created_at"],"media_path":str(dst/"reel.mp4"),"duration":r["duration"],"audio_verified":True,"editorial":editorial,"sources":r["sources"],"status":"preview_only","published":False}
+          (dst/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
+          pathlib.Path("cinematic-delivery/latest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
+          PY
+      - name: Store preview for creative review
+        run: |
+          git config user.name "valeron-media-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- cinematic-delivery/
+          if ! git diff --cached --quiet; then git commit -m "Deliver cinematic preview for review"; git push origin HEAD:public-media; fi
