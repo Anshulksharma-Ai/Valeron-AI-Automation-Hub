@@ -1,0 +1,53 @@
+<!doctype html>
+<html data-width="1080" data-height="1920" data-fps="24" data-duration="__DURATION__" data-safe-zone="reels">
+<head><meta charset="utf-8"><style>
+:root{--bg:#121713;--ink:#f5eed9;--accent:#d6b879}
+body{margin:0;background:#101712;color:#f5eed9;font-family:Inter,Arial,sans-serif;overflow:hidden}
+#world{position:absolute;inset:0;background:radial-gradient(ellipse at 49% 47%,#53644b 0%,#27362d 34%,#101712 73%);overflow:hidden}
+#light{position:absolute;inset:-20%;background:linear-gradient(116deg,transparent 34%,#e5d19b23 45%,#fff2cb33 51%,transparent 63%);transform:translateX(-900px) rotate(-12deg)}
+#grain{position:absolute;inset:0;opacity:.1;background-image:radial-gradient(#ccc 0.7px,transparent .9px);background-size:13px 13px}
+#hero{position:absolute;left:105px;top:450px;width:870px;height:1000px;transform-origin:50% 50%;will-change:transform}
+#floor{position:absolute;left:75px;top:1240px;width:930px;height:190px;border-radius:50%;background:radial-gradient(ellipse,#000b,transparent 65%);filter:blur(12px)}
+#brand{position:absolute;left:80px;right:125px;top:250px;font:600 28px Inter;letter-spacing:7px;text-align:center;color:#d2bb89}
+#head{position:absolute;left:76px;right:125px;top:312px;font:900 106px/.93 Inter;letter-spacing:-7px;text-align:center;margin:0}
+#technical{position:absolute;inset:0;opacity:0}
+#code{position:absolute;left:96px;right:150px;top:500px;background:#121b17;color:#d4e6c7;border:2px solid #546e58;padding:42px;border-radius:25px;font:38px/1.6 'JetBrains Mono',monospace;white-space:pre-wrap;transform:perspective(1500px) rotateY(-13deg) rotateX(5deg);box-shadow:0 40px 90px #0009}
+#path{position:absolute;left:110px;right:155px;top:980px;display:flex;align-items:center;justify-content:space-between;font-size:39px;font-weight:700;color:#e4d2a4}
+#bottom{position:absolute;left:75px;right:140px;top:1420px;text-align:center;font:800 56px/1.12 Inter;letter-spacing:-1.5px;color:white;text-shadow:0 4px 12px #000}
+#tag{position:absolute;left:80px;top:1548px;font:500 25px Inter;color:#9aab95;letter-spacing:1px}
+</style></head>
+<body><div id="world"></div><div id="light"></div><div id="grain"></div>
+<div id="floor"></div>
+<div id="hero"><svg viewBox="0 0 870 1000" width="870" height="1000">
+<defs><linearGradient id="glass" x1="0" x2="1"><stop stop-color="#102b20"/><stop offset=".12" stop-color="#719479"/><stop offset=".24" stop-color="#263b29"/><stop offset=".62" stop-color="#132d21"/><stop offset=".88" stop-color="#49694f"/><stop offset="1" stop-color="#a3b896"/></linearGradient><linearGradient id="cap"><stop stop-color="#826739"/><stop offset=".25" stop-color="#e9d49a"/><stop offset=".49" stop-color="#a38649"/><stop offset=".75" stop-color="#c6aa69"/><stop offset="1" stop-color="#70562c"/></linearGradient><linearGradient id="paper" x2="0" y2="1"><stop stop-color="#eee3c5"/><stop offset="1" stop-color="#bba77a"/></linearGradient></defs>
+<ellipse cx="435" cy="910" rx="298" ry="52" fill="#000" opacity=".28"/>
+<rect x="241" y="236" width="388" height="618" rx="63" fill="url(#glass)" stroke="#91a686" stroke-width="3"/>
+<rect x="255" y="250" width="360" height="586" rx="51" fill="none" stroke="#b7d5b0" stroke-opacity=".24" stroke-width="5"/>
+<path d="M264 290Q252 335 257 766" fill="none" stroke="#d2e2c5" stroke-opacity=".58" stroke-width="9" stroke-linecap="round"/>
+<rect x="330" y="160" width="210" height="87" rx="15" fill="url(#cap)"/><rect x="306" y="70" width="258" height="114" rx="15" fill="url(#cap)"/>
+<path d="M320 90H550M320 100H550M320 165H550" stroke="#483b20" stroke-opacity=".55" stroke-width="3"/>
+<rect x="285" y="421" width="300" height="253" rx="3" fill="url(#paper)"/>
+<path d="M305 440H565V655H305Z" fill="none" stroke="#7f6e48" stroke-width="1.5"/>
+<text x="435" y="495" text-anchor="middle" font-family="Georgia,serif" font-size="37" fill="#26352b" letter-spacing="6">VERDE</text>
+<path d="M416 518Q435 485 454 518Q435 550 416 518Z" fill="none" stroke="#647351" stroke-width="3"/>
+<text x="435" y="574" text-anchor="middle" font-family="Georgia,serif" font-size="23" fill="#334838" letter-spacing="3">NO. 07</text><text x="435" y="620" text-anchor="middle" font-size="14" font-family="Inter" fill="#514b35" letter-spacing="3">FICTIONAL PRODUCT</text>
+<path d="M283 798Q435 830 588 799" fill="none" stroke="#b9c6a3" stroke-opacity=".4" stroke-width="6"/>
+</svg></div>
+<div id="brand">ORIGINAL MOTION STUDY</div><h1 id="head">No camera.<br>Just code.</h1>
+<div id="technical"><div id="code">givemotion render<br>product.html<br>-o reel.mp4</div><div id="path"><span>HTML</span><span>→</span><span>MOTION</span><span>→</span><span>MP4</span></div></div>
+<div id="bottom"></div><div id="tag">@anshul.rare · AI-assisted original design</div>
+<script>
+const beats=__BEATS__,caps=__CAPS__,D=__DURATION__;
+const el=id=>document.getElementById(id),ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+gm.onFrame(t=>{
+ // onFrame accepts timeline time in seconds; handle documented frame context if supplied
+ let time=typeof t==="number"?t:(t.time??t.t??0);let i=beats.findLastIndex(b=>time>=b.start);i=Math.max(0,i);let u=time-beats[i].start;
+ let z=i===1?ease(u/.65):i===2?1-ease(u/.65):i>=3?0:0;
+ let h=el("hero");h.style.transform="translate("+(-180*z)+"px,"+(-58+90*z+16*Math.sin(time*.7))+"px) scale("+(1.09-.34*z)+") rotate("+(-4+5*Math.sin(time*.75))+"deg)";
+ h.style.opacity=1-.88*z;el("technical").style.opacity=z;el("technical").style.transform="translateY("+((1-z)*80)+"px)";
+ el("light").style.transform="translateX("+(-750+1500*((time/3.4)%1))+"px) rotate(-12deg)";
+ el("head").textContent=i===0?"No camera. Just code.":i===1?"HTML → MP4":i===2?"Rendered. Not filmed.":"GiveMotion";
+ el("brand").textContent=i===3?"OPEN-SOURCE VIDEO ENGINE":"ORIGINAL MOTION STUDY";
+ let c=caps.find(x=>time>=x.s&&time<x.e);el("bottom").textContent=c?c.text:"";
+});
+</script></body></html>

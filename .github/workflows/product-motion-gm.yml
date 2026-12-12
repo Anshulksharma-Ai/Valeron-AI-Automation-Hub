@@ -1,0 +1,61 @@
+name: GiveMotion original product ad benchmark
+on:
+  push:
+    branches: [main]
+    paths: ['examples/product-motion-gm.html','valeron/product_voice.py','valeron/product_compose.py','.github/workflows/product-motion-gm.yml']
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Set up pinned renderer and voice runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg espeak-ng
+          git clone --filter=blob:none https://github.com/givemotion/givemotion.git "$RUNNER_TEMP/gm"
+          git -C "$RUNNER_TEMP/gm" checkout 0be281c8ddf0f9e3822f16cb6a9f6cae965369e4
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'kokoro==0.9.4' 'soundfile==0.13.1' 'faster-whisper==1.1.1'
+          node "$RUNNER_TEMP/gm/src/cli.js" doctor
+      - name: Generate narration and actual timestamps
+        run: |
+          python valeron/product_voice.py "$RUNNER_TEMP/product"
+          python valeron/product_compose.py "$RUNNER_TEMP/product"
+      - name: Run GiveMotion check and render
+        run: |
+          node "$RUNNER_TEMP/gm/src/cli.js" check "$RUNNER_TEMP/product/product.html" --json
+          node "$RUNNER_TEMP/gm/src/cli.js" render "$RUNNER_TEMP/product/product.html" -o "$RUNNER_TEMP/product/visual.mp4" --workers 2 --quality high --muted
+          ffmpeg -v error -y -i "$RUNNER_TEMP/product/visual.mp4" -i "$RUNNER_TEMP/product/voice.wav" -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=7 -c:a aac -b:a 160k -shortest -movflags +faststart "$RUNNER_TEMP/product/reel.mp4"
+          ffprobe -v error -show_streams -show_format -of json "$RUNNER_TEMP/product/reel.mp4" > "$RUNNER_TEMP/product/probe.json"
+          ffmpeg -v error -y -i "$RUNNER_TEMP/product/reel.mp4" -vf 'fps=1/3,scale=216:384,tile=5x2' -frames:v 1 "$RUNNER_TEMP/product/contact.jpg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: product-givemotion-review
+          path: |
+            ${{ runner.temp }}/product/reel.mp4
+            ${{ runner.temp }}/product/voice.json
+            ${{ runner.temp }}/product/alignment-review.json
+            ${{ runner.temp }}/product/probe.json
+            ${{ runner.temp }}/product/contact.jpg
+          retention-days: 3
+      - name: Stage original review MP4 on existing public media branch
+        run: |
+          git fetch origin public-media
+          git worktree add --detach "$RUNNER_TEMP/delivery" origin/public-media
+          cd "$RUNNER_TEMP/delivery"
+          mkdir -p public-delivery/product-givemotion
+          cp "$RUNNER_TEMP/product/"{reel.mp4,contact.jpg,alignment-review.json,probe.json} public-delivery/product-givemotion/
+          git config user.name "valeron-media-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public-delivery/product-givemotion
+          git diff --cached --quiet || git commit -m "Stage original GiveMotion product ad for quality review"
+          git push origin HEAD:public-media
